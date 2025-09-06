@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>פסיפס — ליווי צמיחה עסקית</title>
+  <style>
+    :root { color-scheme: dark; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      scroll-behavior: smooth;
+    }
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #0c0c1e 0%, #1a1a2e 50%, #16213e 100%);
+      overflow-x: hidden;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, "Noto Sans Hebrew", "Noto Sans";
+      color: #fff;
+    }
+
+    /* קנבס הרקע */
+    #starfield {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* סכמת תוכן כללית */
+    .section {
+      position: relative;
+      z-index: 1;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: clamp(60px, 12vh, 140px) 18px;
+    }
+    .hero {
+      text-align: center;
+    }
+    .overline {
+      font-size: clamp(0.95rem, 2vw, 1.1rem);
+      opacity: 0.85;
+      letter-spacing: .02em;
+      margin-bottom: .5rem;
+    }
+    .title {
+      font-size: clamp(2rem, 5vw, 3.4rem);
+      font-weight: 800;
+      margin: 0 0 .5rem 0;
+      text-shadow: 0 0 20px rgba(255,255,255,0.37);
+    }
+    .subtitle {
+      font-size: clamp(1rem, 2.5vw, 1.35rem);
+      opacity: 0.9;
+      margin: 0 0 1.4rem 0;
+    }
+    .cta {
+      display: inline-block;
+      margin-top: .6rem;
+      padding: 14px 22px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.25);
+      background: rgba(0,0,0,0.25);
+      color: #fff;
+      text-decoration: none;
+      transition: transform .12s ease;
+    }
+    .cta:hover { transform: translateY(-1px); }
+
+    .grid {
+      display: grid;
+      gap: 18px;
+    }
+    @media (min-width: 900px) {
+      .grid.cols-2 { grid-template-columns: 1fr 1fr; }
+      .grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+      .grid.cols-4 { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    .card {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 16px;
+      padding: clamp(18px, 2.4vw, 28px);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+      line-height: 1.65;
+    }
+    .card h3 { margin-top: 0; margin-bottom: .4rem; }
+    .card ul { margin: .3rem 0 0 1rem; padding: 0; }
+    .card li { margin: .25rem 0; }
+
+    .kicker {
+      text-align: center;
+      margin-top: 32px;
+      font-size: 1.05rem;
+      opacity: .95;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.25);
+      background: rgba(0,0,0,0.25);
+      margin: 4px;
+      font-size: .95rem;
+    }
+
+    .value {
+      text-align: center;
+      font-size: clamp(1.2rem, 3vw, 1.5rem);
+    }
+    .price {
+      font-size: clamp(1.6rem, 4vw, 2rem);
+      font-weight: 800;
+      margin: .2rem 0 .6rem 0;
+    }
+
+    .guarantee {
+      text-align: center;
+    }
+    .bullets {
+      display: inline-block;
+      text-align: right;
+      margin: 0 auto;
+    }
+    .bullets li { margin: .35rem 0; }
+
+    .stats {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 10px;
+    }
+    .stat {
+      min-width: 220px;
+      text-align: center;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 14px;
+      padding: 14px 18px;
+    }
+    .stat .big { font-size: 1.6rem; font-weight: 800; }
+
+    .form {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 16px;
+      padding: 20px;
+      max-width: 720px;
+      margin: 0 auto;
+      backdrop-filter: blur(10px);
+    }
+    .row { display: grid; gap: 12px; }
+    @media (min-width: 720px) {
+      .row.two { grid-template-columns: 1fr 1fr; }
+    }
+    label { font-size: .95rem; opacity: .9; display: block; margin-bottom: 6px; }
+    input, textarea, select {
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.25);
+      background: rgba(0,0,0,0.25);
+      color: #fff;
+      padding: 12px 12px;
+      outline: none;
+    }
+    textarea { min-height: 110px; }
+    .submit {
+      display: inline-block;
+      padding: 12px 18px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.3);
+      background: rgba(255,255,255,0.08);
+      color: #fff;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    .instructions {
+      position: fixed;
+      z-index: 2;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.95rem;
+      color: rgba(255,255,255,0.78);
+      background: rgba(0,0,0,0.25);
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.2);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+  </style>
+</head>
+<body>
+  <!-- רקע הכוכבים -->
+  <canvas id="starfield"></canvas>
+
+  <!-- HERO -->
+  <section class="section hero" id="top">
+    <div class="overline">הצטרף למאות עסקים מצליחים במגזר החרדי</div>
+    <h1 class="title">מוכן להפוך את העסק שלך לסיפור הצלחה?</h1>
+    <p class="subtitle">עם הליווי הנכון של צוות "פסיפס", גם העסק שלך יכול לצמוח ב‑200% — תוך שמירה על איזון, ערכים ואיכות חיים</p>
+    <a class="cta" href="#join">כן, אני רוצה להצטרף למעגל ההצלחה!</a>
+  </section>
+
+  <!-- הבעיה -->
+  <section class="section" id="pain">
+    <h2 class="title" style="font-size:clamp(1.6rem,4vw,2.2rem); text-align:center; margin-bottom:18px;">מה מונע מהעסק שלך לפרוץ קדימה?</h2>
+    <div class="grid cols-2">
+      <div class="card">
+        <h3>פוטנציאל שלא ממומש</h3>
+        <p>יש לך יכולת להגיע ליותר לקוחות.</p>
+      </div>
+      <div class="card">
+        <h3>חוסר ידע</h3>
+        <p>הכלים המקצועיים שיקחו אותך קדימה.</p>
+      </div>
+      <div class="card">
+        <h3>אסטרטגיה לא ברורה</h3>
+        <p>חזון ברור מוביל לתוצאות ברורות.</p>
+      </div>
+      <div class="card">
+        <h3>חסר תמיכה מקצועית</h3>
+        <p>צוות שמלווה אותך להצלחה.</p>
+      </div>
+    </div>
+    <div class="kicker">✨ הגיע הזמן לממש את מלוא הפוטנציאל של העסק שלך!</div>
+  </section>
+
+  <!-- הפתרון -->
+  <section class="section" id="solution">
+    <h2 class="title" style="font-size:clamp(1.6rem,4vw,2.2rem); text-align:center; margin-bottom:22px;">"פסיפס" — הרכבת התמונה המושלמת להצלחה שלך</h2>
+    <p class="subtitle" style="text-align:center; margin-bottom:28px;">כמו פסיפס מרהיב — כל מומחה בצוות תורם את החלק שלו ליצירת תמונת הצלחה שלמה</p>
+    <div class="grid cols-3">
+      <div class="card">
+        <h3>💰 יועץ פיננסי</h3>
+        <ul>
+          <li>אסטרטגיות להגדלת הרווח הנקי</li>
+          <li>תמחור אופטימלי שמביא יותר</li>
+          <li>ניהול תזרים לצמיחה בריאה</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>📢 יועץ שיווקי</h3>
+        <ul>
+          <li>אסטרטגיות להבאת לקוחות איכותיים</li>
+          <li>מיתוג שמבדל אותך מהמתחרים</li>
+          <li>נוכחות דיגיטלית מנצחת</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>📋 מתכנן עסקי</h3>
+        <ul>
+          <li>חזון ברור ומעורר השראה</li>
+          <li>יעדים אמביציוזיים אך ריאליים</li>
+          <li>מפת דרכים להצלחה</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>🔍 מאבחן עסקי</h3>
+        <ul>
+          <li>גילוי פוטנציאל נסתר</li>
+          <li>הזדמנויות צמיחה שפספסת</li>
+          <li>נקודות חוזק לחיזוק</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>⚙️ מומחה תהליכים</h3>
+        <ul>
+          <li>מערכות שעובדות בשבילך</li>
+          <li>אוטומציה שחוסכת זמן</li>
+          <li>תהליכים שמגדילים תפוקה</li>
+        </ul>
+      </div>
+      <div class="card" style="display:flex; align-items:center; justify-content:center; text-align:center;">
+        <div>
+          <div style="font-size:1.1rem; opacity:.95;">🌟 צוות שלם שמחויב להצלחה שלך</div>
+          <div style="opacity:.85;">ההצלחה שלך היא ההצלחה שלנו!</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- איך זה עובד -->
+  <section class="section" id="how">
+    <h2 class="title" style="font-size:clamp(1.6rem,4vw,2.2rem); text-align:center; margin-bottom:22px;">המסלול המוכח שלנו להצלחה עסקית</h2>
+    <div class="grid cols-4">
+      <div class="card">
+        <h3>שלב 1: פגישת אפיון</h3>
+        <ul>
+          <li>גיבוש החזון העסקי שלך</li>
+          <li>זיהוי נקודות החוזק הייחודיות</li>
+          <li>הצבת יעדים מרגשים ואפשריים</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>שלב 2: מיפוי הזדמנויות</h3>
+        <ul>
+          <li>סריקה מקיפה של כל תחומי העסק</li>
+          <li>זיהוי הזדמנויות צמיחה מיידיות</li>
+          <li>גילוי פוטנציאל רווח לא מנוצל</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>שלב 3: תוכנית צמיחה</h3>
+        <ul>
+          <li>אסטרטגיה מותאמת אישית</li>
+          <li>אבני דרך ברורות להצלחה</li>
+          <li>כלים מעשיים ליישום</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>שלב 4: ליווי להצלחה</h3>
+        <ul>
+          <li>תמיכה צמודה בכל צעד</li>
+          <li>חגיגת הישגים וניצחונות</li>
+          <li>התאמות והאצות בזמן אמת</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- הצעת ערך / מחיר -->
+  <section class="section" id="value">
+    <h2 class="title" style="font-size:clamp(1.6rem,4vw,2.2rem); text-align:center; margin-bottom:12px;">השקעה קטנה — תוצאות ענקיות</h2>
+    <div class="value">
+      <div class="price">2000 ש"ח בחודש (+מע"מ)</div>
+      <div>תמורת צמיחה מתמשכת לשנים קדימה</div>
+    </div>
+    <div class="grid cols-3" style="margin-top:22px;">
+      <div class="card">
+        <ul>
+          <li>✅ צוות של 5 מומחים לרשותך</li>
+          <li>✅ אסטרטגיית צמיחה אישית</li>
+          <li>✅ כלים מעשיים להגדלת רווחים</li>
+        </ul>
+      </div>
+      <div class="card">
+        <ul>
+          <li>✅ תוכנית 90 יום להאצת הצמיחה</li>
+          <li>✅ ליווי ותמיכה מלאה</li>
+          <li>✅ גישה לקהילת עסקים מצליחים</li>
+        </ul>
+      </div>
+      <div class="card">
+        <ul>
+          <li>✅ עדכונים וטיפים שוטפים</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ערבות -->
+  <section class="section guarantee" id="guarantee">
+    <h2 class="title" style="font-size:clamp(1.6rem,4vw,2.2rem); text-align:center; margin-bottom:12px;">🏆 ההבטחה שלנו להצלחה שלך</h2>
+    <ul class="bullets">
+      <li>✓ תראה תוצאות תוך 60 יום — או שנמשיך לעבוד איתך בחינם</li>
+      <li>✓ תקבל לפחות רעיונות ליישום כבר בפגישה הראשונה</li>
+      <li>✓ תרגיש שיש לך צוות לצידך — ולא תהיה לבד יותר</li>
+    </ul>
+    <div class="kicker">"ההצלחה שלך היא ההצלחה שלנו — ואנחנו מחויבים לשתיהן!"</div>
+  </section>
+
+  <!-- CTA -->
+  <section class="section" id="cta">
+    <h2 class="title" style="font-size:clamp(1.6rem,4vw,2.2rem); text-align:center; margin-bottom:12px;">הצטרף למעגל המנצחים!</h2>
+    <div class="grid cols-2">
+      <div class="card">
+        <p>דמיין את עצמך בעוד שנה:</p>
+        <div class="pill">✨ עסק פורח ורווחי</div>
+        <div class="pill">✨ זמן איכות עם המשפחה</div>
+        <div class="pill">✨ שקט נפשי ושמחה</div>
+        <div class="pill">✨ גאווה בהישגים שלך</div>
+        <p style="margin-top:10px; opacity:.9;">זו לא פנטזיה — זו המציאות של הלקוחות שלנו.</p>
+      </div>
+      <div class="card">
+        <div class="stats">
+          <div class="stat">
+            <div class="big">🎯 327</div>
+            <div>עסקים כבר צומחים איתנו</div>
+          </div>
+          <div class="stat">
+            <div class="big">📈 237%</div>
+            <div>ממוצע צמיחה בשנה הראשונה</div>
+          </div>
+          <div class="stat">
+            <div class="big">🌟 Live</div>
+            <div>מזל טוב לדוד מאלעד על פתיחת הסניף השני!</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- טופס -->
+  <section class="section" id="join">
+    <h2 class="title" style="font-size:clamp(1.6rem,4vw,2.2rem); text-align:center; margin-bottom:12px;">מלא את הפרטים והתחל את המסע להצלחה</h2>
+    <form class="form" onsubmit="event.preventDefault(); alert('תודה! נחזור אליך בהקדם.');">
+      <div class="row two">
+        <div>
+          <label>שם מלא*</label>
+          <input required placeholder="ישראל ישראלי" />
+        </div>
+        <div>
+          <label>טלפון*</label>
+          <input required type="tel" placeholder="05X-XXXXXXX" />
+        </div>
+      </div>
+      <div class="row two" style="margin-top:10px;">
+        <div>
+          <label>אימייל</label>
+          <input type="email" placeholder="you@example.com" />
+        </div>
+        <div>
+          <label>שם העסק</label>
+          <input placeholder="העסק שלך" />
+        </div>
+      </div>
+      <div class="row" style="margin-top:10px;">
+        <div>
+          <label>תחום העיסוק</label>
+          <input placeholder="לדוגמה: עיצוב גרפי / נדל״ן / סוכנות דיגיטל" />
+        </div>
+      </div>
+      <div class="row" style="margin-top:10px;">
+        <div>
+          <label>מה החלום העסקי שלך?</label>
+          <textarea placeholder="ספר/י לנו על היעדים והחלומות שלך..."></textarea>
+        </div>
+      </div>
+      <button class="submit">אני מוכן להתחיל את המסע להצלחה! 🚀</button>
+      <div style="opacity:.85; margin-top:8px;">הצעד הראשון שלך להצלחה מתחיל כאן</div>
+    </form>
+  </section>
+
+  <div class="instructions">הזיזו עכבר • גללו — שובלים + פרלקסה ✨</div>
+
+  <!-- ⭐ JS: כוכבים עם שובלים + פרלקסה חלקה -->
+  <script>
+    const canvas = document.getElementById('starfield');
+    const ctx = canvas.getContext('2d', { alpha: true });
+
+    const STAR_DENSITY = 180;      // כמות כוכבים
+    const MOUSE_INFLUENCE = 28;    // השפעת עכבר
+    const PARALLAX_STRENGTH = 0.18;// חוזק פרלקסה
+    const LAYERS = [0.35, 0.65, 1];// עומק שכבות
+    const FADE_ALPHA = 0.12;       // שקיפות "שובל"
+    const FADE_COLOR = 'rgba(12,12,30,' + FADE_ALPHA + ')';
+
+    let stars = [];
+    let vw = 0, vh = 0;
+    const mouse = { x: 0, y: 0 };
+    const targetMouse = { x: 0, y: 0 };
+    let rawScrollY = 0, smoothScrollY = 0;
+
+    const rand = (min, max) => Math.random() * (max - min) + min;
+    const hexToRgba = (hex, alpha) => {
+      const r = parseInt(hex.slice(1, 3), 16);
+      const g = parseInt(hex.slice(3, 5), 16);
+      const b = parseInt(hex.slice(5, 7), 16);
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    };
+    const getStarColor = () => {
+      const colors = ['#ffffff','#fff8dc','#87ceeb','#ffd700','#ffa07a','#e6e6fa'];
+      return colors[Math.floor(Math.random() * colors.length)];
+    };
+
+    function onResize() {
+      vw = canvas.width = Math.floor(window.innerWidth);
+      vh = canvas.height = Math.floor(window.innerHeight);
+      createStars();
+    }
+
+    function createStars() {
+      const area = vw * vh;
+      const count = Math.min(STAR_DENSITY, Math.floor(area / 7000));
+      stars = new Array(count).fill(0).map(() => {
+        const depth = LAYERS[Math.floor(Math.random() * LAYERS.length)];
+        return {
+          baseX: Math.random() * vw,
+          baseY: Math.random() * vh,
+          size: rand(0.6, 2.2) * depth,
+          color: getStarColor(),
+          twinkle: Math.random() * Math.PI * 2,
+          speed: rand(0.004, 0.02) * depth,
+          depth,
+          x: 0, y: 0, drawY: 0, brightness: 1
+        };
+      });
+    }
+
+    function update() {
+      mouse.x += (targetMouse.x - mouse.x) * 0.06;
+      mouse.y += (targetMouse.y - mouse.y) * 0.06;
+
+      rawScrollY = window.scrollY || window.pageYOffset || 0;
+      smoothScrollY += (rawScrollY - smoothScrollY) * 0.08;
+
+      const centerX = vw / 2;
+      const centerY = vh / 2;
+      const offsetX = (mouse.x - centerX) / centerX;
+      const offsetY = (mouse.y - centerY) / centerY;
+
+      for (const star of stars) {
+        star.x = star.baseX + offsetX * MOUSE_INFLUENCE * (1 + star.size) * star.depth;
+        star.y = star.baseY + offsetY * MOUSE_INFLUENCE * (1 + star.size) * star.depth;
+
+        const parallax = smoothScrollY * PARALLAX_STRENGTH * star.depth;
+
+        star.drawY = (star.y + parallax) % vh;
+        if (star.drawY < 0) star.drawY += vh;
+
+        star.twinkle += star.speed;
+        star.brightness = 0.35 + (Math.sin(star.twinkle) * 0.3 + 0.3) * 0.65;
+      }
+    }
+
+    function render() {
+      ctx.fillStyle = FADE_COLOR;
+      ctx.fillRect(0, 0, vw, vh);
+
+      for (const star of stars) {
+        const alpha = star.brightness;
+        const glowSize = star.size * 3;
+
+        const gradient = ctx.createRadialGradient(star.x, star.drawY, 0, star.x, star.drawY, glowSize);
+        gradient.addColorStop(0, hexToRgba(star.color, alpha * 0.85));
+        gradient.addColorStop(0.5, hexToRgba(star.color, alpha * 0.35));
+        gradient.addColorStop(1, hexToRgba(star.color, 0));
+
+        ctx.fillStyle = gradient;
+        ctx.beginPath();
+        ctx.arc(star.x, star.drawY, glowSize, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = hexToRgba(star.color, alpha);
+        ctx.beginPath();
+        ctx.arc(star.x, star.drawY, star.size, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (star.brightness > 0.72 && star.size > 1.5) {
+          ctx.strokeStyle = hexToRgba(star.color, alpha * 0.55);
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(star.x - star.size * 2, star.drawY);
+          ctx.lineTo(star.x + star.size * 2, star.drawY);
+          ctx.moveTo(star.x, star.drawY - star.size * 2);
+          ctx.lineTo(star.x, star.drawY + star.size * 2);
+          ctx.stroke();
+        }
+      }
+    }
+
+    function frame() { update(); render(); requestAnimationFrame(frame); }
+
+    window.addEventListener('resize', onResize);
+    document.addEventListener('mousemove', (e) => { targetMouse.x = e.clientX; targetMouse.y = e.clientY; });
+    document.addEventListener('touchmove', (e) => {
+      if (e.touches && e.touches.length) {
+        targetMouse.x = e.touches[0].clientX;
+        targetMouse.y = e.touches[0].clientY;
+      }
+    }, { passive: true });
+
+    onResize();
+    targetMouse.x = window.innerWidth / 2;
+    targetMouse.y = window.innerHeight / 2;
+    mouse.x = targetMouse.x;
+    mouse.y = targetMouse.y;
+    frame();
+  </script>
+</body>
+</html>
